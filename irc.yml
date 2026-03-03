@@ -1,0 +1,23 @@
+- name: Install and configure IRC server
+  hosts: home
+  become: true
+
+  vars:
+    irc_port: 6667
+
+  tasks:
+
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install InspIRCd
+      apt:
+        name: inspircd
+        state: present
+
+    - name: Ensure InspIRCd is enabled and running
+      systemd:
+        name: inspircd
+        enabled: true
+        state: started
