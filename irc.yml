@@ -1,9 +1,9 @@
-- name: Install and configure IRC server
+- name: Install and configure InspIRCd
   hosts: home
   become: true
-
   vars:
-    irc_port: 6667
+    inspircd_port: 6667
+    inspircd_conf_dir: /etc/inspircd
 
   tasks:
 
@@ -11,13 +11,36 @@
       apt:
         update_cache: yes
 
-    - name: Install InspIRCd
+    - name: Install InspIRCd package
       apt:
         name: inspircd
         state: present
 
-    - name: Ensure InspIRCd is enabled and running
+    - name: Ensure InspIRCd service is enabled and running
       systemd:
         name: inspircd
         enabled: true
         state: started
+
+    - name: Ensure configuration directory exists
+      file:
+        path: "{{ inspircd_conf_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Deploy custom configuration template
+      template:
+        src: templates/inspircd.conf.j2
+        dest: "{{ inspircd_conf_dir }}/inspircd.conf"
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart InspIRCd
+
+  handlers:
+    - name: Restart InspIRCd
+      systemd:
+        name: inspircd
+        state: restarted
